@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Ecanner de puertos</title>
+		<style>
+			*{margin: 0; padding: 0; box-sizing: border-box;}
+			body{
+				background-color: #1a1a2e;
+				color: #00ff41;
+				font-family: monospace;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				padding: 40px;
+			}
+			h1{font-size: 2rem; margin-bottom: 30px;}
+			input {
+				background: #0f3460;
+				border: 1px solid #00ff41;
+				color: #00ff41;
+				padding: 10px;
+				border-radius: 8px;
+				font-size: 1rem;
+				width: 300px;
+				font-family: monospace;
+			}
+			button {
+				background-color: #00ff41;
+				color: #1a1a2e;
+				border: none;
+				padding: 10px 20px;
+				border-radius: 8px;
+				font-size: 1rem;
+				font-weight: bold;
+				cursor: pointer;
+				margin-left: 10px;
+				font-family: monospace;
+			}
+			#resultado {
+				margin-top: 30px;
+				width: 400px;
+				background: #0f3460;
+				padding: 20px;
+				border-radius: 10px;
+				border: 1px solid #00ff41;
+			}
+			.puerto{
+				padding: 5px 0;
+				border-bottom: 1px solid #1a1a2e;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Escanner de Puertos</h1>
+		<div>
+			<input type="text" id="ip" placeholder="Ingresa una IP...">
+			<button onclick="escanear ()">Escanear</button>
+		</div>
+		<div id="resultado" style="display.none">
+			<p id="estado">Escaneando...</p>
+		</div>
+		<script>
+			async function escanear() {
+				const ip = document.getElementById('ip').value;
+				const resultado = document.getElementById('resultado');
+				const estado = document.getElementById('estado');
+				resultado.style.display = 'block';
+				estado.innerHTML = 'Escaneando' + ip + '...';
+				const res = await fetch('/escanear', {
+					method: 'POST',
+					headers: {'Content-Type': 'application/json'},
+					body: JSON.stringify({ip: ip})
+				});
+				const data = await res.json();
+				if (data.puertos.length === 0){
+					estado.innerHTML = 'No se encontraron puertos abiertos';
+				}else{
+					estado.innerHTML = 'Puertos abiertos:<br>';
+					data.puertos.forEach(p => {
+						estado.innerHTML += `<div class="puerto">🟢 Puerto ${p}</div>`;
+					});
+				}
+			}
+		</script>
+	</body>
+</html>
